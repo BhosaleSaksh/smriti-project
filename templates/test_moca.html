@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}MoCA Test – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  .test-wrapper{max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;}
+  .test-header{margin-bottom:1.75rem;}
+  .test-header h1{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);}
+  .test-header p{color:var(--muted);font-size:.9rem;}
+  .test-section{background:var(--white);border:1px solid var(--border);border-radius:12px;
+                padding:1.5rem;margin-bottom:1.25rem;box-shadow:var(--shadow);}
+  .test-section h2{font-size:.9375rem;font-weight:600;color:var(--navy);margin-bottom:.75rem;
+                   padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+  .test-actions{display:flex;justify-content:space-between;margin-top:2rem;}
+  .letter-row{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:1rem 0;}
+  .letter-btn{
+    width:40px;height:40px;border-radius:50%;border:2px solid var(--border);
+    background:var(--white);font-weight:600;font-size:.9rem;cursor:pointer;
+    transition:all .15s;display:grid;place-items:center;
+  }
+  .letter-btn.selected{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .digit-seq{font-size:1.25rem;font-weight:700;color:var(--blue);letter-spacing:.15em;
+             text-align:center;padding:1rem;background:#f0f9ff;border-radius:8px;margin:.5rem 0;}
+  .mem-words{font-size:1.125rem;font-weight:600;color:var(--blue);letter-spacing:.05em;
+             text-align:center;margin-bottom:.25rem;}
+  .mem-hint{font-size:.8rem;color:var(--muted);text-align:center;}
+  .mem-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:1rem;margin:.5rem 0 1rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-wrapper">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+    <h1 style="font-family:'DM Serif Display',serif;font-size:1.375rem;color:var(--navy)">MoCA Test Demo</h1>
+    <button class="lang-btn" onclick="toggleLang()">{{ 'Switch to English' if lang=='mr' else 'Switch to Marathi' }}</button>
+  </div>
+
+  <form method="POST" action="{{ url_for('test_moca') }}">
+
+    <!-- MEMORY REGISTRATION -->
+    <div class="test-section">
+      <h2>Memory Registration</h2>
+      <div class="mem-box" id="memBox">
+        <div class="mem-words" id="memWords">Apple · Table · Chair · Book · Pen</div>
+        <div class="mem-hint" id="memTimer">Memorize these words. They will disappear in 4 seconds.</div>
+      </div>
+    </div>
+
+    <!-- DIGIT SPAN -->
+    <div class="test-section">
+      <h2>Digit Span</h2>
+      <div id="digitArea" style="text-align:center">
+        <button type="button" class="btn btn-primary" onclick="startDigitSpan()">Start Forward Sequence</button>
+      </div>
+      <input type="hidden" name="digit_span" id="digitSpanResult">
+    </div>
+
+    <!-- VIGILANCE -->
+    <div class="test-section">
+      <h2>Vigilance</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">Click on every letter 'A'</p>
+      <div class="letter-row" id="letterRow">
+        {% for ch in ['A','B','A','C','A','D','A','F','A'] %}
+        <button type="button" class="letter-btn" data-char="{{ ch }}" onclick="toggleLetter(this)">{{ ch }}</button>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="vigilance" id="vigilanceData">
+    </div>
+
+    <!-- SERIAL 7s -->
+    <div class="test-section">
+      <h2>Serial 7s</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">Subtract 7 from 100 five times.</p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="serial_1" placeholder="1st subtraction"></div>
+        <div class="form-group"><input class="form-control" name="serial_2" placeholder="2nd subtraction"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="serial_3" placeholder="3rd subtraction"></div>
+        <div class="form-group"><input class="form-control" name="serial_4" placeholder="4th subtraction"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="serial_5" placeholder="5th subtraction"></div>
+    </div>
+
+    <!-- SENTENCE REPETITION -->
+    <div class="test-section">
+      <h2>Sentence Repetition</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">Repeat the following sentences exactly:</p>
+      <p style="font-style:italic;margin-bottom:.5rem;color:var(--ink)">"I only know that John is the one to help today."</p>
+      <div class="form-group"><input class="form-control" name="repeat_1" placeholder="Your repetition..."></div>
+      <p style="font-style:italic;margin-bottom:.5rem;margin-top:.75rem;color:var(--ink)">"The cat always hid under the couch when dogs were in the room."</p>
+      <div class="form-group"><input class="form-control" name="repeat_2" placeholder="Your repetition..."></div>
+    </div>
+
+    <!-- VERBAL FLUENCY -->
+    <div class="test-section">
+      <h2>Verbal Fluency</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">Name as many words as you can that begin with the letter 'F'. You have 60 seconds.</p>
+      <div id="fluencyTimer" style="font-size:1.5rem;font-weight:700;color:var(--blue);text-align:center;margin-bottom:.5rem">60</div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="startFluencyTimer()">Start Timer</button>
+      <div class="form-group" style="margin-top:.75rem">
+        <textarea class="form-control" name="fluency_f" rows="3" placeholder="Word 1, Word 2, Word 3..."></textarea>
+      </div>
+    </div>
+
+    <!-- ABSTRACTION -->
+    <div class="test-section">
+      <h2>Abstraction</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">Tell me how a train and a bicycle are alike.</p>
+      <div class="form-group"><input class="form-control" name="abstract_1" placeholder="They are both..."></div>
+      <p style="font-size:.875rem;color:var(--muted);margin:.75rem 0 .5rem">Tell me how a ruler and a watch are alike.</p>
+      <div class="form-group"><input class="form-control" name="abstract_2" placeholder="They are both..."></div>
+    </div>
+
+    <!-- DELAYED RECALL -->
+    <div class="test-section">
+      <h2>Delayed Recall</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">What were the 5 words shown at the beginning?</p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="recall_1" placeholder="Word 1"></div>
+        <div class="form-group"><input class="form-control" name="recall_2" placeholder="Word 2"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="recall_3" placeholder="Word 3"></div>
+        <div class="form-group"><input class="form-control" name="recall_4" placeholder="Word 4"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="recall_5" placeholder="Word 5"></div>
+    </div>
+
+    <!-- ORIENTATION -->
+    <div class="test-section">
+      <h2>Orientation</h2>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="ori_date"  placeholder="Today's date (DD/MM/YYYY)"></div>
+        <div class="form-group"><input class="form-control" name="ori_month" placeholder="Month"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="ori_year"  placeholder="Year"></div>
+        <div class="form-group"><input class="form-control" name="ori_day"   placeholder="Day of week"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="ori_place" placeholder="Place/Location"></div>
+        <div class="form-group"><input class="form-control" name="ori_city"  placeholder="City"></div>
+      </div>
+    </div>
+
+    <div class="test-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Previous</a>
+      <button type="submit" class="btn btn-primary">Finish</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Memory timer
+(function(){
+  const words=document.getElementById('memWords');
+  const hint=document.getElementById('memTimer');
+  let s=4;
+  const t=setInterval(()=>{
+    s--;
+    if(s<=0){ clearInterval(t); words.style.visibility='hidden'; hint.textContent='Words hidden.'; }
+    else hint.textContent=`Memorize these words. They will disappear in ${s} seconds.`;
+  },1000);
+})();
+
+// Digit span
+const sequences=['2-1-8-5-4','7-4-2','5-8-2-6-4-3-7-1'];
+let dsIdx=0, dsRunning=false;
+function startDigitSpan(){
+  if(dsRunning) return;
+  dsRunning=true;
+  const area=document.getElementById('digitArea');
+  area.innerHTML='<div id="digitDisp" style="font-size:2rem;font-weight:700;color:var(--blue);min-height:3rem;text-align:center"></div>';
+  const disp=document.getElementById('digitDisp');
+  const digits=sequences[dsIdx%sequences.length].split('-');
+  let i=0;
+  function showNext(){
+    if(i>=digits.length){ disp.textContent=''; area.innerHTML+='<input class="form-control" id="dsInput" placeholder="Enter sequence..." style="max-width:300px;margin:0 auto"><button type="button" class="btn btn-outline btn-sm" style="margin-top:.5rem" onclick="saveDigit()">Submit</button>'; dsRunning=false; return; }
+    disp.textContent=digits[i++];
+    setTimeout(showNext,1000);
+  }
+  showNext();
+}
+function saveDigit(){ document.getElementById('digitSpanResult').value=document.getElementById('dsInput')?.value||''; }
+
+// Vigilance
+function toggleLetter(btn){ btn.classList.toggle('selected'); saveVigilance(); }
+function saveVigilance(){
+  const selected=[...document.querySelectorAll('.letter-btn.selected')].map(b=>b.dataset.char).join(',');
+  document.getElementById('vigilanceData').value=selected;
+}
+
+// Fluency timer
+let fluencyInterval=null;
+function startFluencyTimer(){
+  if(fluencyInterval) return;
+  let t=60;
+  const el=document.getElementById('fluencyTimer');
+  fluencyInterval=setInterval(()=>{ t--; el.textContent=t; if(t<=0){ clearInterval(fluencyInterval); el.textContent='Time!'; el.style.color='var(--danger)'; }},1000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}ACE-III – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  .test-wrapper{max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;}
+  .ace-header{margin-bottom:1rem;}
+  .ace-header h1{font-size:1rem;font-weight:600;color:var(--navy);}
+  .ace-header p{font-size:.8375rem;color:var(--muted);}
+  .ace-section{background:var(--white);border:1px solid var(--border);border-radius:10px;
+               padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow);}
+  .ace-section-title{font-size:.8375rem;font-weight:600;color:var(--muted);
+                     text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem;}
+  .ace-task{background:#f8fafc;border:1px solid var(--border);border-radius:8px;
+            padding:.875rem 1rem;margin-bottom:.75rem;font-size:.9rem;color:var(--ink);font-weight:500;}
+  .test-actions{display:flex;justify-content:space-between;margin-top:2rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-wrapper">
+  <div class="ace-header">
+    <h1>Addenbrooke's Cognitive Examination III (ACE-III)</h1>
+    <p>Comprehensive cognitive assessment for dementia screening and differential diagnosis</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('test_ace3') }}">
+
+    <!-- ATTENTION ORIENTATION -->
+    <div class="ace-section">
+      <div class="ace-section-title">Attention – Orientation (10 points)</div>
+      <div class="ace-task">Enter the current time details.</div>
+      <div class="form-group"><textarea class="form-control" name="time_details" rows="2" placeholder="Time details..."></textarea></div>
+      <div class="ace-task">Enter the current place details.</div>
+      <div class="form-group"><textarea class="form-control" name="place_details" rows="2" placeholder="Place details..."></textarea></div>
+    </div>
+
+    <!-- ATTENTION REGISTRATION -->
+    <div class="ace-section">
+      <div class="ace-section-title">Attention – Registration (3 points)</div>
+      <div class="ace-task">Repeat and memorize: LEMON, KEY, BALL.</div>
+      <div class="form-group"><input class="form-control" name="registration" placeholder="Your answer..."></div>
+    </div>
+
+    <!-- ATTENTION CONCENTRATION -->
+    <div class="ace-section">
+      <div class="ace-section-title">Attention – Concentration (5 points)</div>
+      <div class="ace-task">Subtract 7 from 100 five times.</div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="conc_1" placeholder="1st"></div>
+        <div class="form-group"><input class="form-control" name="conc_2" placeholder="2nd"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="conc_3" placeholder="3rd"></div>
+        <div class="form-group"><input class="form-control" name="conc_4" placeholder="4th"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="conc_5" placeholder="5th"></div>
+    </div>
+
+    <!-- MEMORY RECALL -->
+    <div class="ace-section">
+      <div class="ace-section-title">Memory – Recall of 3 Words (3 points)</div>
+      <div class="ace-task">Recall the 3 words learned in the Attention section.</div>
+      <div class="form-group"><input class="form-control" name="recall_3" placeholder="LEMON, KEY, BALL..."></div>
+    </div>
+
+    <!-- MEMORY ANTEROGRADE -->
+    <div class="ace-section">
+      <div class="ace-section-title">Memory – Anterograde (7 points)</div>
+      <div class="ace-task">Learn the name and address: Rajesh Kumar, 42 MG Road, Andheri, Mumbai.</div>
+      <div class="form-group"><input class="form-control" name="anterograde" placeholder="Confirm you have memorized..."></div>
+    </div>
+
+    <!-- MEMORY RETROGRADE -->
+    <div class="ace-section">
+      <div class="ace-section-title">Memory – Retrograde (4 points)</div>
+      <div class="ace-task">Answer the following questions.</div>
+      <div class="form-group"><input class="form-control" name="retro_pm" placeholder="Name of the current Prime Minister..."></div>
+      <div class="form-group"><input class="form-control" name="retro_prev" placeholder="Name of the previous Prime Minister..."></div>
+      <div class="form-group"><input class="form-control" name="retro_war" placeholder="In which year did WWII end?"></div>
+      <div class="form-group"><input class="form-control" name="retro_leader" placeholder="Name a famous freedom fighter of India..."></div>
+    </div>
+
+    <!-- FLUENCY -->
+    <div class="ace-section">
+      <div class="ace-section-title">Fluency (14 points)</div>
+      <div class="ace-task">Name as many words as possible starting with 'P' in 1 minute.</div>
+      <div id="fluencyTimer1" style="font-size:1.25rem;font-weight:700;color:var(--blue);text-align:center;margin:.5rem 0">60</div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="startTimer('fluencyTimer1')">Start Timer</button>
+      <div class="form-group" style="margin-top:.5rem"><textarea class="form-control" name="fluency_p" rows="2" placeholder="park, pen, ..."></textarea></div>
+
+      <div class="ace-task" style="margin-top:.75rem">Name as many animals as possible in 1 minute.</div>
+      <div id="fluencyTimer2" style="font-size:1.25rem;font-weight:700;color:var(--blue);text-align:center;margin:.5rem 0">60</div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="startTimer('fluencyTimer2')">Start Timer</button>
+      <div class="form-group" style="margin-top:.5rem"><textarea class="form-control" name="fluency_animals" rows="2" placeholder="dog, cat, ..."></textarea></div>
+    </div>
+
+    <!-- LANGUAGE COMPREHENSION -->
+    <div class="ace-section">
+      <div class="ace-section-title">Language – Comprehension (3 points)</div>
+      <div class="ace-task">Follow the command: 'Point to the one that is a fruit'.</div>
+      <div class="form-row" style="gap:.5rem;margin:.75rem 0">
+        {% for item in ['Apple','Chair','Book','Pen'] %}
+        <label class="radio-option" style="flex:1;min-width:120px;justify-content:center">
+          <input type="radio" name="comprehension" value="{{ item }}"> {{ item }}
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- LANGUAGE WRITING -->
+    <div class="ace-section">
+      <div class="ace-section-title">Language – Writing (2 points)</div>
+      <div class="ace-task">Write two complete sentences about your recent holiday or a hobby.</div>
+      <div class="form-group"><textarea class="form-control" name="writing" rows="4" placeholder="Sentence 1...&#10;Sentence 2..."></textarea></div>
+    </div>
+
+    <!-- LANGUAGE REPETITION -->
+    <div class="ace-section">
+      <div class="ace-section-title">Language – Repetition (4 points)</div>
+      <div class="ace-task">Repeat the following exactly.</div>
+      <p style="font-style:italic;font-size:.9rem;margin:.5rem 0;color:var(--ink)">"The cat always hid under the couch when dogs were in the room."</p>
+      <div class="form-group"><input class="form-control" name="repetition" placeholder="Your repetition..."></div>
+    </div>
+
+    <!-- LANGUAGE NAMING -->
+    <div class="ace-section">
+      <div class="ace-section-title">Language – Naming (12 points)</div>
+      <div class="ace-task">Name the objects shown.</div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="naming_1" placeholder="Object 1..."></div>
+        <div class="form-group"><input class="form-control" name="naming_2" placeholder="Object 2..."></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="naming_3" placeholder="Object 3..."></div>
+        <div class="form-group"><input class="form-control" name="naming_4" placeholder="Object 4..."></div>
+      </div>
+    </div>
+
+    <!-- VISUOSPATIAL -->
+    <div class="ace-section">
+      <div class="ace-section-title">Visuospatial (16 points)</div>
+      <div class="ace-task">Copy the infinity loops.</div>
+      <canvas id="canvas1" width="400" height="120" style="border:1px solid var(--border);border-radius:6px;cursor:crosshair;display:block;width:100%;margin-bottom:.5rem;background:#fff"></canvas>
+      <button type="button" class="btn btn-outline btn-sm" onclick="clearCanvas('canvas1','draw1')">Clear</button>
+      <input type="hidden" name="draw1" id="draw1">
+
+      <div class="ace-task" style="margin-top:1rem">Draw a clock face with numbers and hands set to ten past five.</div>
+      <canvas id="canvas2" width="400" height="200" style="border:1px solid var(--border);border-radius:6px;cursor:crosshair;display:block;width:100%;margin-bottom:.5rem;background:#fff"></canvas>
+      <button type="button" class="btn btn-outline btn-sm" onclick="clearCanvas('canvas2','draw2')">Clear</button>
+      <input type="hidden" name="draw2" id="draw2">
+    </div>
+
+    <!-- DELAYED RECALL -->
+    <div class="ace-section">
+      <div class="ace-section-title">Memory – Delayed Recall &amp; Recognition (12 points)</div>
+      <div class="ace-task">Recall the Name and Address learned earlier.</div>
+      <div class="form-group"><input class="form-control" name="delayed_name"    placeholder="Name..."></div>
+      <div class="form-group"><input class="form-control" name="delayed_number"  placeholder="House number..."></div>
+      <div class="form-group"><input class="form-control" name="delayed_street"  placeholder="Street..."></div>
+      <div class="form-group"><input class="form-control" name="delayed_suburb"  placeholder="Suburb/Area..."></div>
+      <div class="form-group"><input class="form-control" name="delayed_city"    placeholder="City..."></div>
+    </div>
+
+    <div class="test-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Previous</a>
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const activeCanvases={};
+function setupCanvas(id,hiddenId){
+  const c=document.getElementById(id);
+  const ctx=c.getContext('2d');
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=2;ctx.lineCap='round';
+  let drawing=false,lx=0,ly=0;
+  function pos(e){const r=c.getBoundingClientRect();const s=e.touches?e.touches[0]:e;return{x:(s.clientX-r.left)*(c.width/r.width),y:(s.clientY-r.top)*(c.height/r.height)};}
+  c.addEventListener('mousedown',e=>{drawing=true;const p=pos(e);lx=p.x;ly=p.y;});
+  c.addEventListener('mousemove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;});
+  c.addEventListener('mouseup',()=>{drawing=false;document.getElementById(hiddenId).value=c.toDataURL();});
+  c.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y;},{passive:false});
+  c.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;},{passive:false});
+  c.addEventListener('touchend',()=>{drawing=false;document.getElementById(hiddenId).value=c.toDataURL();});
+  activeCanvases[id]={ctx,c};
+}
+function clearCanvas(id,hiddenId){activeCanvases[id].ctx.clearRect(0,0,activeCanvases[id].c.width,activeCanvases[id].c.height);document.getElementById(hiddenId).value='';}
+setupCanvas('canvas1','draw1');
+setupCanvas('canvas2','draw2');
+
+const timers={};
+function startTimer(id){
+  if(timers[id]) return;
+  let t=60;
+  const el=document.getElementById(id);
+  timers[id]=setInterval(()=>{t--;el.textContent=t;if(t<=0){clearInterval(timers[id]);el.textContent='Time!';el.style.color='var(--danger)';}},1000);
+}
+</script>
+{% endblock %}

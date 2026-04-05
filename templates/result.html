@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Test Result – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  .result-wrapper{max-width:620px;margin:0 auto;padding:2.5rem 1.25rem;}
+  .result-card{background:var(--white);border:1px solid var(--border);border-radius:16px;
+               box-shadow:var(--shadow-lg);padding:2.5rem;text-align:center;}
+  .score-circle{width:130px;height:130px;border-radius:50%;margin:0 auto 1.5rem;
+                display:grid;place-items:center;position:relative;}
+  .score-circle svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+  .score-inner{position:relative;z-index:1;}
+  .score-num{font-family:'DM Serif Display',serif;font-size:2.5rem;color:var(--navy);line-height:1;}
+  .score-denom{font-size:.875rem;color:var(--muted);}
+  .result-card h2{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);margin-bottom:.375rem;}
+  .result-card .test-type{font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--blue);margin-bottom:1.5rem;}
+  .interpret-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;
+                 padding:1.25rem;text-align:left;margin-bottom:1.5rem;}
+  .interpret-box h3{font-size:.875rem;font-weight:600;color:var(--navy);margin-bottom:.375rem;}
+  .interpret-box p{font-size:.875rem;color:var(--muted);line-height:1.6;}
+  .disclaimer{font-size:.8rem;color:var(--muted);line-height:1.6;
+              border-top:1px solid var(--border);padding-top:1.25rem;margin-top:1.25rem;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="result-wrapper">
+  <div class="result-card">
+    {% if result.score is not none %}
+    {% set pct = (result.score / result.max_score * 100)|int %}
+    {% set stroke = 339 %}
+    {% set fill   = (stroke * pct / 100)|int %}
+    {% set color  = '#22c55e' if pct >= 70 else ('#f59e0b' if pct >= 40 else '#ef4444') %}
+    <div class="score-circle" style="background:#f1f5f9">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="54" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+        <circle cx="65" cy="65" r="54" fill="none" stroke="{{ color }}" stroke-width="10"
+                stroke-dasharray="{{ fill }} {{ stroke }}" stroke-linecap="round"/>
+      </svg>
+      <div class="score-inner">
+        <div class="score-num">{{ result.score|int }}</div>
+        <div class="score-denom">/ {{ result.max_score|int }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="test-type">{{ result.test_type|upper }}</div>
+    <h2>Assessment Complete</h2>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:1.5rem">
+      Completed on {{ result.completed_at.strftime('%d %B %Y, %I:%M %p') }}
+    </p>
+
+    {% if result.score is not none %}
+    <div class="interpret-box">
+      <h3>Interpretation</h3>
+      {% if result.test_type == 'mmse' %}
+        {% if result.score >= 24 %}
+          <p>Score 24–30: <strong>Normal cognition.</strong> No significant impairment detected.</p>
+        {% elif result.score >= 18 %}
+          <p>Score 18–23: <strong>Mild cognitive impairment.</strong> Some difficulties may be present.</p>
+        {% elif result.score >= 10 %}
+          <p>Score 10–17: <strong>Moderate impairment.</strong> Further evaluation is recommended.</p>
+        {% else %}
+          <p>Score below 10: <strong>Severe impairment.</strong> Please consult a healthcare professional.</p>
+        {% endif %}
+      {% elif result.test_type == 'moca' %}
+        {% if result.score >= 26 %}
+          <p>Score 26–30: <strong>Normal.</strong> No significant cognitive impairment.</p>
+        {% else %}
+          <p>Score below 26: <strong>Possible mild cognitive impairment.</strong> Further evaluation advised.</p>
+        {% endif %}
+      {% else %}
+        <p>Results have been recorded. Please consult a specialist for interpretation.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="disclaimer">
+      ⚠️ This assessment is for screening purposes only and is not a medical diagnosis.
+      Please consult a qualified healthcare professional for a comprehensive evaluation.
+    </div>
+
+    <div style="display:flex;gap:.75rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Back to Home</a>
+      <a href="{{ url_for('feedback') }}" class="btn btn-primary">Give Feedback</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

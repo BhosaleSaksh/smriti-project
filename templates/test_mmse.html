@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}MMSE – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  .test-wrapper { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  .test-header { margin-bottom: 1.75rem; }
+  .test-header h1 { font-family:'DM Serif Display',serif; font-size:1.5rem; color:var(--navy); margin-bottom:.25rem; }
+  .test-header p  { color:var(--muted); font-size:.9rem; }
+  .test-section   { background:var(--white); border:1px solid var(--border); border-radius:12px;
+                    padding:1.5rem; margin-bottom:1.25rem; box-shadow:var(--shadow); }
+  .test-section h2{ font-size:.9375rem; font-weight:600; color:var(--navy); margin-bottom:.75rem;
+                    padding-bottom:.5rem; border-bottom:1px solid var(--border); }
+  .test-section h3{ font-size:.875rem; font-weight:600; color:var(--ink); margin:1rem 0 .5rem; }
+  .test-actions   { display:flex; justify-content:space-between; margin-top:2rem; }
+  .memorize-box   { background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px;
+                    padding:1rem 1.25rem; text-align:center; margin:.5rem 0 1rem; }
+  .memorize-words { font-size:1.125rem; font-weight:600; color:var(--blue);
+                    letter-spacing:.05em; margin-bottom:.25rem; }
+  .memorize-hint  { font-size:.8rem; color:var(--muted); }
+  .canvas-wrap    { border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  canvas          { display:block; width:100%; touch-action:none; cursor:crosshair; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-wrapper">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+    <button class="lang-btn" onclick="toggleLang()">
+      {{ 'Switch to English' if lang=='mr' else 'Switch to Marathi' }}
+    </button>
+  </div>
+
+  <div class="test-header">
+    <h1>Mini-Mental State Examination (MMSE)</h1>
+    <p>Orientation (10 points)</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('test_mmse') }}">
+
+    <!-- ORIENTATION – TIME -->
+    <div class="test-section">
+      <h2>Time Orientation</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1rem">Please enter the current date and time details.</p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="year"   placeholder="Year"></div>
+        <div class="form-group"><input class="form-control" name="season" placeholder="Season"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="date"   placeholder="Date"></div>
+        <div class="form-group"><input class="form-control" name="day"    placeholder="Day"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="month" placeholder="Month"></div>
+    </div>
+
+    <!-- ORIENTATION – PLACE -->
+    <div class="test-section">
+      <h2>Place Orientation</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1rem">Where are we now?</p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="state"    placeholder="State"></div>
+        <div class="form-group"><input class="form-control" name="county"   placeholder="County"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="town"     placeholder="Town"></div>
+        <div class="form-group"><input class="form-control" name="hospital" placeholder="Hospital/Building"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="floor" placeholder="Floor"></div>
+    </div>
+
+    <!-- REGISTRATION -->
+    <div class="test-section">
+      <h2>Registration (3 points)</h2>
+      <div class="memorize-box" id="memBox">
+        <div class="memorize-words">Apple · Penny · Table</div>
+        <div class="memorize-hint" id="memTimer">Memorize these words. 5s</div>
+      </div>
+    </div>
+
+    <!-- ATTENTION -->
+    <div class="test-section">
+      <h2>Attention and Calculation (5 points)</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">
+        Option A: Subtract 7 from 100, and then subtract 7 from that result, continuing 5 times.
+        OR Option B: Spell the word WORLD backwards.
+      </p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="att_0" placeholder="100-7 (or Letter 1)"></div>
+        <div class="form-group"><input class="form-control" name="att_1" placeholder="-7 (or Letter 2)"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="att_2" placeholder="-7 (or Letter 3)"></div>
+        <div class="form-group"><input class="form-control" name="att_3" placeholder="-7 (or Letter 4)"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="att_4" placeholder="-7 (or Letter 5)"></div>
+    </div>
+
+    <!-- RECALL -->
+    <div class="test-section">
+      <h2>Recall (3 points)</h2>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.75rem">What were the 3 objects asked to remember earlier?</p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="recall_0" placeholder="Object 1"></div>
+        <div class="form-group"><input class="form-control" name="recall_1" placeholder="Object 2"></div>
+      </div>
+      <div class="form-group" style="max-width:50%"><input class="form-control" name="recall_2" placeholder="Object 3"></div>
+    </div>
+
+    <!-- LANGUAGE & PRAXIS -->
+    <div class="test-section">
+      <h2>Language and Praxis (9 points)</h2>
+
+      <h3>Naming</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.5rem">Name the objects described or shown.</p>
+      <div class="form-row">
+        <div class="form-group"><input class="form-control" name="obj1" placeholder="Object 1 (Used for writing)"></div>
+        <div class="form-group"><input class="form-control" name="obj2" placeholder="Object 2 (Used for telling time)"></div>
+      </div>
+
+      <h3>Repetition</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.5rem">Repeat the phrase exactly: 'No ifs, ands, or buts.'</p>
+      <div class="form-group"><input class="form-control" name="repetition" placeholder="Type the phrase exactly"></div>
+
+      <h3>3-Stage Command</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.5rem">Select the correct order of actions: Take paper in right hand, fold in half, put on floor.</p>
+      {% for opt in ['Take -> Fold -> Floor','Fold -> Take -> Floor','Floor -> Fold -> Take','Take -> Floor -> Fold'] %}
+      <label class="radio-option">
+        <input type="radio" name="command" value="{{ opt }}"> {{ opt }}
+      </label>
+      {% endfor %}
+
+      <h3>Reading</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.5rem">Read the instruction: 'CLOSE YOUR EYES'. Did you close your eyes?</p>
+      <label class="radio-option"><input type="radio" name="reading" value="yes"> Yes</label>
+      <label class="radio-option"><input type="radio" name="reading" value="no">  No</label>
+
+      <h3>Writing</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.5rem">Write a complete sentence (must contain a subject and a verb).</p>
+      <div class="form-group"><textarea class="form-control" name="writing" rows="3" placeholder="Your sentence..."></textarea></div>
+
+      <h3>Copying</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:.5rem">Copy the design of two intersecting pentagons.</p>
+      <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap">
+        <div style="text-align:center">
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:.25rem">Copy this drawing</div>
+          <svg width="120" height="90" viewBox="0 0 120 90" fill="none" stroke="#374151" stroke-width="1.5">
+            <polygon points="30,10 60,10 75,35 52,55 15,55 0,30"/>
+            <polygon points="60,10 90,10 105,35 82,55 45,55 30,30"/>
+          </svg>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <div class="canvas-wrap">
+            <canvas id="drawCanvas" width="500" height="200" style="background:#fff"></canvas>
+          </div>
+          <div style="margin-top:.5rem;display:flex;gap:.5rem">
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearCanvas()">Clear Drawing</button>
+          </div>
+          <input type="hidden" name="drawing" id="drawingData">
+        </div>
+      </div>
+    </div>
+
+    <div class="test-actions">
+      <a href="{{ url_for('index') }}" class="btn btn-outline">Previous</a>
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Memorize timer
+(function(){
+  const hint=document.getElementById('memTimer');
+  let s=5;
+  const t=setInterval(()=>{
+    s--;
+    if(s<=0){ clearInterval(t); hint.textContent='Words hidden. Proceed.'; document.querySelector('.memorize-words').style.visibility='hidden'; }
+    else hint.textContent=`Memorize these words. ${s}s`;
+  },1000);
+})();
+
+// Canvas drawing
+const canvas=document.getElementById('drawCanvas');
+const ctx=canvas.getContext('2d');
+let drawing=false, lastX=0, lastY=0;
+ctx.strokeStyle='#1e293b'; ctx.lineWidth=2; ctx.lineCap='round';
+
+function getPos(e,c){
+  const r=c.getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return {x:(src.clientX-r.left)*(c.width/r.width), y:(src.clientY-r.top)*(c.height/r.height)};
+}
+
+canvas.addEventListener('mousedown',e=>{drawing=true;const p=getPos(e,canvas);lastX=p.x;lastY=p.y;});
+canvas.addEventListener('mousemove',e=>{if(!drawing)return;const p=getPos(e,canvas);ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y;});
+canvas.addEventListener('mouseup',()=>{drawing=false;save();});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=getPos(e,canvas);lastX=p.x;lastY=p.y;},{passive:false});
+canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=getPos(e,canvas);ctx.beginPath();ctx.moveTo(lastX,lastY);ctx.lineTo(p.x,p.y);ctx.stroke();lastX=p.x;lastY=p.y;},{passive:false});
+canvas.addEventListener('touchend',()=>{drawing=false;save();});
+
+function clearCanvas(){ ctx.clearRect(0,0,canvas.width,canvas.height); document.getElementById('drawingData').value=''; }
+function save(){ document.getElementById('drawingData').value=canvas.toDataURL(); }
+</script>
+{% endblock %}

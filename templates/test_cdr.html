@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}CDR – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  .test-wrapper{max-width:700px;margin:0 auto;padding:2rem 1.25rem 3rem;}
+  .section-tag{font-size:.8rem;color:var(--muted);margin-bottom:.25rem;}
+  .test-section-title{font-family:'DM Serif Display',serif;font-size:1.375rem;color:var(--navy);margin-bottom:1.5rem;}
+  .q-block{margin-bottom:1.25rem;}
+  .q-label{font-size:.9375rem;font-weight:500;color:var(--ink);margin-bottom:.375rem;}
+  .test-actions{display:flex;justify-content:space-between;margin-top:2rem;}
+  .cdr-panel{background:var(--white);border:1px solid var(--border);border-radius:12px;
+             padding:1.5rem;box-shadow:var(--shadow);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="test-wrapper">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+    <div>
+      <div style="font-size:.75rem;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.06em">
+        Clinical Dementia Rating (CDR) – Patient Self-Assessment
+      </div>
+    </div>
+    <button class="lang-btn" onclick="toggleLang()">{{ 'Switch to English' if lang=='mr' else 'Switch to Marathi' }}</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:16.66%"></div></div>
+
+  <form method="POST" action="{{ url_for('test_cdr') }}" id="cdrForm">
+
+    <!-- SECTION 1: MEMORY -->
+    <div class="cdr-section" id="sec1">
+      <div class="section-tag">Section 1 of 6</div>
+      <div class="test-section-title">Memory (6 questions)</div>
+      <div class="cdr-panel">
+        <p style="font-size:.875rem;color:var(--muted);margin-bottom:1rem">Please remember these three words. You will be asked to recall them later.</p>
+        <div class="q-block"><input class="form-control" name="mem_words" placeholder="Enter your answer..."></div>
+        <div class="q-block">
+          <div class="q-label">Do you have problems remembering recent events?</div>
+          <input class="form-control" name="recent_events" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you forget names of family or friends?</div>
+          <input class="form-control" name="forget_names" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you forget appointments?</div>
+          <input class="form-control" name="forget_appt" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you repeat yourself in conversation?</div>
+          <input class="form-control" name="repeat_conv" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Can you recall the 3 words above?</div>
+          <input class="form-control" name="recall_words" placeholder="Enter your answer...">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: ORIENTATION -->
+    <div class="cdr-section" id="sec2" style="display:none">
+      <div class="section-tag">Section 2 of 6</div>
+      <div class="test-section-title">Orientation (6 questions)</div>
+      <div class="cdr-panel">
+        <div class="q-block">
+          <div class="q-label">What is today's date?</div>
+          <input class="form-control" name="ori_date" type="text" placeholder="DD/MM/YYYY">
+        </div>
+        <div class="q-block">
+          <div class="q-label">What day of the week is it?</div>
+          <input class="form-control" name="ori_day" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">What month is it right now?</div>
+          <input class="form-control" name="ori_month" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">What year is it?</div>
+          <input class="form-control" name="ori_year" placeholder="YYYY">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Where are you right now?</div>
+          <input class="form-control" name="ori_place" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you ever feel confused about where you are?</div>
+          <input class="form-control" name="ori_confused" placeholder="Enter your answer...">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: JUDGMENT -->
+    <div class="cdr-section" id="sec3" style="display:none">
+      <div class="section-tag">Section 3 of 6</div>
+      <div class="test-section-title">Judgment &amp; Problem-Solving (5 questions)</div>
+      <div class="cdr-panel">
+        <div class="q-block">
+          <div class="q-label">If you smelled smoke in your home, what would you do?</div>
+          <input class="form-control" name="smoke" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">If you lost your house keys, what would you do next?</div>
+          <input class="form-control" name="lost_keys" placeholder="Describe what you would do...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">If a medicine bottle says 'Take two tablets daily', how would you take it?</div>
+          <input class="form-control" name="medicine" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">If you need ₹75 and you have ₹100, how much change will you get?</div>
+          <input class="form-control" name="change" placeholder="Enter amount">
+        </div>
+        <div class="q-block">
+          <div class="q-label">When plans change suddenly, is it hard for you to adjust?</div>
+          <input class="form-control" name="adjust" placeholder="Enter your answer...">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: COMMUNITY AFFAIRS -->
+    <div class="cdr-section" id="sec4" style="display:none">
+      <div class="section-tag">Section 4 of 6</div>
+      <div class="test-section-title">Community Affairs (5 questions)</div>
+      <div class="cdr-panel">
+        <div class="q-block">
+          <div class="q-label">Do you manage your appointments on your own?</div>
+          <input class="form-control" name="appointments" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you go shopping by yourself?</div>
+          <input class="form-control" name="shopping" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you handle your own money (payments, banking, bills)?</div>
+          <input class="form-control" name="money" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you use transportation on your own?</div>
+          <input class="form-control" name="transport" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you get confused in busy public places?</div>
+          <input class="form-control" name="public_confused" placeholder="Enter your answer...">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: HOME & HOBBIES -->
+    <div class="cdr-section" id="sec5" style="display:none">
+      <div class="section-tag">Section 5 of 6</div>
+      <div class="test-section-title">Home &amp; Hobbies (4 questions)</div>
+      <div class="cdr-panel">
+        <div class="q-block">
+          <div class="q-label">Do you take care of small tasks at home (cooking, cleaning, organizing)?</div>
+          <input class="form-control" name="home_tasks" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you still enjoy your hobbies? (Reading, gardening, TV, singing, games)</div>
+          <input class="form-control" name="hobbies" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you complete tasks you start?</div>
+          <input class="form-control" name="complete_tasks" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you lose track of what you're doing in the middle of a task?</div>
+          <input class="form-control" name="lose_track" placeholder="Enter your answer...">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: PERSONAL CARE -->
+    <div class="cdr-section" id="sec6" style="display:none">
+      <div class="section-tag">Section 6 of 6</div>
+      <div class="test-section-title">Personal Care (5 questions)</div>
+      <div class="cdr-panel">
+        <div class="q-block">
+          <div class="q-label">Do you bathe or shower without assistance?</div>
+          <input class="form-control" name="bathe" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you dress yourself fully?</div>
+          <input class="form-control" name="dress" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you eat meals without help?</div>
+          <input class="form-control" name="eat" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you need reminders to brush your teeth or comb your hair?</div>
+          <input class="form-control" name="groom" placeholder="Enter your answer...">
+        </div>
+        <div class="q-block">
+          <div class="q-label">Do you ever forget to change clothes or maintain hygiene?</div>
+          <input class="form-control" name="hygiene" placeholder="Enter your answer...">
+        </div>
+      </div>
+    </div>
+
+    <div class="test-actions">
+      <button type="button" class="btn btn-outline" id="prevBtn" onclick="navigate(-1)" disabled>Previous</button>
+      <button type="button" class="btn btn-primary" id="nextBtn" onclick="navigate(1)">Next</button>
+      <button type="submit" class="btn btn-primary" id="submitBtn" style="display:none">Finish Test</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let current = 1;
+const total  = 6;
+function navigate(dir) {
+  document.getElementById('sec'+current).style.display='none';
+  current = Math.max(1, Math.min(total, current+dir));
+  document.getElementById('sec'+current).style.display='';
+  document.getElementById('progressFill').style.width = (current/total*100)+'%';
+  document.getElementById('prevBtn').disabled = current===1;
+  document.getElementById('nextBtn').style.display = current===total ? 'none' : '';
+  document.getElementById('submitBtn').style.display = current===total ? '' : 'none';
+}
+</script>
+{% endblock %}

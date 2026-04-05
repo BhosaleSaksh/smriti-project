@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Smriti – Comprehensive Cognitive Screening{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── HERO ── */
+  .hero {
+    background: var(--white);
+    text-align: center;
+    padding: 5rem 1.5rem 4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    background: #eff6ff;
+    color: var(--blue);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: .35rem .875rem;
+    border-radius: 99px;
+    margin-bottom: 1.25rem;
+  }
+  .hero-pill::before { content: '●'; font-size: .5rem; }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    color: var(--navy);
+    line-height: 1.15;
+    max-width: 680px;
+    margin: 0 auto .875rem;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.0625rem;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+  .hero-actions { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ── ASSESSMENTS GRID ── */
+  .assessments-section {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3.5rem 1.5rem;
+  }
+  .assessments-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    color: var(--navy);
+    text-align: center;
+    margin-bottom: .375rem;
+  }
+  .assessments-section .sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: .9375rem;
+    margin-bottom: 2rem;
+  }
+  .tests-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .test-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.375rem 1.375rem 1.125rem;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s, transform .2s;
+    display: flex;
+    flex-direction: column;
+    gap: .625rem;
+  }
+  .test-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .test-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .test-icon {
+    width: 36px; height: 36px;
+    background: #eff6ff;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--blue);
+    font-size: 1.125rem;
+  }
+  .test-card h3 { font-size: .9375rem; font-weight: 600; color: var(--navy); margin: .25rem 0 .125rem; }
+  .test-card p  { font-size: .8375rem; color: var(--muted); line-height: 1.5; flex: 1; }
+  .test-card .btn { margin-top: .375rem; align-self: flex-start; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-pill">Online Assessment</div>
+  <h1>Comprehensive Cognitive Screening</h1>
+  <p>Accessible and professional cognitive assessments to help identify potential concerns early.</p>
+  <div class="hero-actions">
+    <a href="#assessments" class="btn btn-primary btn-lg">View Assessments ↓</a>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('test_mmse') }}" class="btn btn-outline btn-lg">Get Started →</a>
+    {% else %}
+      <a href="{{ url_for('signup') }}" class="btn btn-outline btn-lg">Get Started →</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="assessments-section" id="assessments">
+  <h2>Available Assessments</h2>
+  <p class="sub">Choose a cognitive assessment test to begin</p>
+
+  <div class="tests-grid">
+    {% set tests = [
+      ('mmse',  'Mini Mental State Examination (MMSE)',           'Short test used to assess cognitive function.',                  'test_mmse'),
+      ('moca',  'Montreal Cognitive Assessment (MoCA)',           'Screening tool for mild cognitive impairment.',                  'test_moca'),
+      ('ace3',  'Addenbrooke\'s Cognitive Examination III (ACE-III)', 'Detailed cognitive assessment.',                             'test_ace3'),
+      ('cdr',   'Clinical Dementia Rating (CDR)',                 'Used to quantify dementia severity.',                            'test_cdr'),
+      ('image', 'Image Description Test',                         'Describe an image to assess language and cognition.',            'test_image'),
+    ] %}
+    {% for tid, title, desc, route in tests %}
+    <div class="test-card">
+      <div class="test-card-top">
+        <div class="test-icon">📋</div>
+        <span class="badge badge-active">Active</span>
+      </div>
+      <h3>{{ title }}</h3>
+      <p>{{ desc }}</p>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for(route) }}" class="btn btn-outline btn-sm">Begin Test ›</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Begin Test ›</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

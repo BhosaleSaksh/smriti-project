@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Feedback – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  .feedback-wrapper{max-width:560px;margin:0 auto;padding:2.5rem 1.25rem;}
+  .feedback-wrapper h1{font-family:'DM Serif Display',serif;font-size:1.75rem;color:var(--navy);margin-bottom:.375rem;}
+  .feedback-wrapper .sub{color:var(--muted);font-size:.9375rem;margin-bottom:2rem;}
+  .star-row{display:flex;gap:.375rem;margin-bottom:1.25rem;}
+  .star{font-size:1.75rem;cursor:pointer;color:#d1d5db;transition:color .1s;}
+  .star.active{color:#f59e0b;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="feedback-wrapper">
+  <h1>Share Your Feedback</h1>
+  <p class="sub">Help us improve the Smriti assessment platform.</p>
+
+  <div class="card">
+    <form method="POST" action="{{ url_for('feedback') }}">
+      <div class="form-group">
+        <label class="form-label">Overall Experience</label>
+        <div class="star-row" id="stars">
+          {% for i in range(1,6) %}
+          <span class="star" data-val="{{ i }}" onclick="setStars({{ i }})">★</span>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="rating" id="ratingInput" value="0">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Which test did you take?</label>
+        <select class="form-control" name="test_taken">
+          <option value="">Select...</option>
+          <option>MMSE</option>
+          <option>MoCA</option>
+          <option>ACE-III</option>
+          <option>CDR</option>
+          <option>Image Description Test</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Was the test easy to understand?</label>
+        <div>
+          <label class="radio-option"><input type="radio" name="easy" value="yes"> Yes, very clear</label>
+          <label class="radio-option"><input type="radio" name="easy" value="somewhat"> Somewhat</label>
+          <label class="radio-option"><input type="radio" name="easy" value="no"> Not really</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Comments or Suggestions</label>
+        <textarea class="form-control" name="comments" rows="4" placeholder="Share your thoughts..."></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Submit Feedback</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function setStars(val){
+  document.getElementById('ratingInput').value=val;
+  document.querySelectorAll('.star').forEach((s,i)=>{
+    s.classList.toggle('active', i<val);
+  });
+}
+</script>
+{% endblock %}

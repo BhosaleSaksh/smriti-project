@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Image Description Test – Smriti{% endblock %}
+{% block extra_head %}
+<style>
+  body { background: var(--white); }
+  .img-nav {
+    background: var(--navy);
+    color: #fff;
+    padding: .75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .875rem;
+  }
+  .img-nav h1 { font-size: 1rem; font-weight: 600; }
+  .img-nav .sub { font-size: .8rem; color: #94a3b8; margin-top: .125rem; }
+  .img-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 1rem 1rem 6rem;
+  }
+  .img-counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .5rem 0;
+    font-size: .875rem;
+    color: var(--muted);
+  }
+  .img-counter button {
+    background: none;
+    border: none;
+    color: var(--blue);
+    cursor: pointer;
+    font-size: 1.25rem;
+    padding: .25rem .5rem;
+  }
+  .img-display {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: .875rem;
+    color: var(--muted);
+    text-align: center;
+    overflow: hidden;
+  }
+  .img-display img { max-width: 100%; max-height: 400px; object-fit: contain; }
+  .record-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: .875rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+  .rec-timer { display: flex; align-items: center; gap: .5rem; font-size: .875rem; color: var(--muted); }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+  .rec-dot.recording { background: var(--danger); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+  .rec-status { font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--success); }
+  .btn-record { background: var(--success); color: #fff; padding: .6rem 1.5rem; }
+  .btn-record.active { background: var(--danger); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="img-nav">
+  <div>
+    <h1>Image Description Test</h1>
+    <div class="sub">Look at the image and describe what you see in detail for 1 minute</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:.75rem">
+    <button class="lang-btn" style="border-color:rgba(255,255,255,.3);color:#cbd5e1" onclick="toggleLang()">
+      {{ 'English' if lang=='mr' else 'मराठी' }}
+    </button>
+    <button type="button" class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3)"
+            onclick="document.getElementById('instructions').style.display=document.getElementById('instructions').style.display==='none'?'block':'none'">
+      Show Instructions
+    </button>
+  </div>
+</div>
+
+<div id="instructions" style="display:none;background:#fffbeb;border-bottom:1px solid #fef3c7;padding:1rem 1.25rem;font-size:.875rem;color:#92400e">
+  <strong>Instructions:</strong> Look carefully at the image shown. Press <em>Record</em> and describe everything you see in as much detail as possible.
+  Describe people, objects, actions, and relationships between elements. You have 1 minute per image.
+</div>
+
+<form method="POST" action="{{ url_for('test_image') }}" id="imgForm">
+  <div class="img-wrapper">
+    <div class="img-counter">
+      <button type="button" onclick="prevImg()">‹</button>
+      <span id="imgCounter">Image 1 / 5</span>
+      <button type="button" onclick="nextImg()">›</button>
+    </div>
+
+    <!-- Image prompts (placeholder images – replace with real clinical images) -->
+    <div class="img-display" id="imgDisplay">
+      <div id="imgInner">
+        <!-- In production, use real clinical stimulus images -->
+        <div style="padding:2rem;text-align:center">
+          <div style="font-size:3rem;margin-bottom:.5rem">🏠</div>
+          <div style="font-size:.9rem;color:var(--muted)">Prompt 1<br><small>Cookie Theft Picture</small></div>
+        </div>
+      </div>
+    </div>
+
+    <input type="hidden" name="current_image" id="currentImage" value="1">
+    <input type="hidden" name="recordings"    id="recordingsData" value="{}">
+
+    <div style="min-height:60px" id="transcriptArea">
+      <p style="font-size:.8rem;color:var(--muted);text-align:center;margin-top:.5rem">
+        Press Record to start describing the image.
+      </p>
+    </div>
+  </div>
+
+  <div class="record-bar">
+    <div class="rec-timer">
+      <div class="rec-dot" id="recDot"></div>
+      <span id="recTime">0:00</span>
+      <span class="rec-status" id="recStatus">READY</span>
+    </div>
+    <button type="button" class="btn btn-record" id="recBtn" onclick="toggleRecord()">Record</button>
+    <div style="display:flex;gap:.5rem">
+      <button type="button" class="btn btn-outline btn-sm" onclick="cancelRecord()">Cancel</button>
+      <button type="submit" class="btn btn-primary btn-sm" id="submitBtn">Submit</button>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Prompt images (replace URLs with actual clinical images in production)
+const prompts=[
+  {label:'Cookie Theft Picture', icon:'🏠'},
+  {label:'Western Aphasia Battery', icon:'🌳'},
+  {label:'Scene Description 1', icon:'🏪'},
+  {label:'Scene Description 2', icon:'🚌'},
+  {label:'Complex Scene', icon:'🎭'},
+];
+let currentImg=1;
+const recordings={};
+let recInterval=null, recSeconds=0, isRecording=false;
+let mediaRecorder=null;
+
+function updateDisplay(){
+  const p=prompts[currentImg-1];
+  document.getElementById('imgInner').innerHTML=`
+    <div style="padding:2rem;text-align:center">
+      <div style="font-size:3rem;margin-bottom:.5rem">${p.icon}</div>
+      <div style="font-size:.9rem;color:var(--muted)">Prompt ${currentImg}<br><small>${p.label}</small></div>
+    </div>`;
+  document.getElementById('imgCounter').textContent=`Image ${currentImg} / ${prompts.length}`;
+  document.getElementById('currentImage').value=currentImg;
+}
+function nextImg(){ if(currentImg<prompts.length){ currentImg++; updateDisplay(); } }
+function prevImg(){ if(currentImg>1){ currentImg--; updateDisplay(); } }
+
+function toggleRecord(){
+  if(isRecording){ stopRecord(); } else { startRecord(); }
+}
+function startRecord(){
+  isRecording=true;
+  recSeconds=0;
+  document.getElementById('recDot').classList.add('recording');
+  document.getElementById('recStatus').textContent='REC';
+  document.getElementById('recBtn').textContent='Stop';
+  document.getElementById('recBtn').classList.add('active');
+  recInterval=setInterval(()=>{
+    recSeconds++;
+    const m=Math.floor(recSeconds/60), s=recSeconds%60;
+    document.getElementById('recTime').textContent=`${m}:${s.toString().padStart(2,'0')}`;
+    if(recSeconds>=60) stopRecord();
+  },1000);
+}
+function stopRecord(){
+  isRecording=false;
+  clearInterval(recInterval);
+  document.getElementById('recDot').classList.remove('recording');
+  document.getElementById('recStatus').textContent='DONE';
+  document.getElementById('recBtn').textContent='Record';
+  document.getElementById('recBtn').classList.remove('active');
+  recordings[currentImg]={duration:recSeconds};
+  document.getElementById('recordingsData').value=JSON.stringify(recordings);
+  document.getElementById('transcriptArea').innerHTML=`<p style="font-size:.8rem;color:var(--success);text-align:center">✓ Recording saved (${recSeconds}s)</p>`;
+}
+function cancelRecord(){
+  if(isRecording) stopRecord();
+  document.getElementById('recStatus').textContent='READY';
+  document.getElementById('recTime').textContent='0:00';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Smriti (स्मृति){% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0f172a;
+      --ink:     #1e293b;
+      --blue:    #6366f1;
+      --blue-dk: #4f46e5;
+      --teal:    #0891b2;
+      --sand:    #f8f7f4;
+      --white:   #ffffff;
+      --muted:   #64748b;
+      --border:  #e2e8f0;
+      --danger:  #ef4444;
+      --success: #22c55e;
+      --warn:    #f59e0b;
+      --radius:  8px;
+      --shadow:  0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sand);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--navy);
+      font-size: 1rem;
+    }
+    .nav-brand .brand-dot {
+      width: 28px; height: 28px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .nav-link {
+      font-size: .875rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: .375rem .5rem;
+      border-radius: var(--radius);
+      transition: color .15s;
+    }
+    .nav-link:hover { color: var(--navy); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
+           padding: .5rem 1.125rem; border-radius: var(--radius); font-size: .875rem;
+           font-weight: 500; cursor: pointer; border: none; transition: all .15s;
+           text-decoration: none; font-family: inherit; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-dk); }
+    .btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-navy  { background: var(--navy); color: #fff; }
+    .btn-navy:hover { background: var(--ink); }
+    .btn-lg { padding: .75rem 1.75rem; font-size: 1rem; }
+    .btn-sm { padding: .35rem .875rem; font-size: .8125rem; }
+    .btn-full { width: 100%; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* ── FLASH ── */
+    .flash-list { list-style: none; padding: 0 1.5rem; margin: .75rem auto; max-width: 520px; }
+    .flash-item {
+      padding: .75rem 1rem;
+      border-radius: var(--radius);
+      font-size: .875rem;
+      margin-bottom: .5rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .flash-danger  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .flash-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    .flash-info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    /* ── MAIN ── */
+    main { flex: 1; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: .8125rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+
+    /* ── FORM ELEMENTS ── */
+    .form-group { margin-bottom: 1.125rem; }
+    .form-label { display: block; font-size: .875rem; font-weight: 500;
+                  color: var(--ink); margin-bottom: .375rem; }
+    .form-control {
+      width: 100%;
+      padding: .625rem .875rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: .9375rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color .15s, box-shadow .15s;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+    }
+    .form-control::placeholder { color: #94a3b8; }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ── SECTION HEADER ── */
+    .section-label {
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: .5rem;
+    }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 99px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .badge-active { background: #dcfce7; color: #15803d; }
+    .badge-inactive { background: #fee2e2; color: #b91c1c; }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 99px;
+      transition: width .4s ease;
+    }
+
+    /* ── RADIO OPTION ── */
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: .625rem;
+      padding: .625rem .875rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      margin-bottom: .5rem;
+    }
+    .radio-option:hover { border-color: var(--blue); background: #f5f6ff; }
+    .radio-option input[type=radio] { accent-color: var(--blue); }
+
+    /* ── LANG TOGGLE ── */
+    .lang-btn {
+      font-size: .8rem;
+      padding: .3rem .75rem;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .lang-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .card { padding: 1.25rem; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="{{ url_for('index') }}" class="nav-brand">
+    <span class="brand-dot">स्</span>
+    Smriti (स्मृति)
+  </a>
+  <div class="nav-right">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('feedback') }}" class="nav-link">Feedback</a>
+      <span class="nav-link" style="color:var(--ink);font-weight:500">{{ current_user.full_name }}</span>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+      <a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm">Sign Up</a>
+    {% endif %}
+    <button class="lang-btn" onclick="toggleLang()">मराठी</button>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flash-list">
+      {% for cat, msg in messages %}
+        <li class="flash-item flash-{{ cat }}">{{ msg }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>© 2025 Smriti (स्मृति). All rights reserved.</footer>
+
+<script>
+function toggleLang() {
+  const url = new URL(window.location.href);
+  const cur = url.searchParams.get('lang') || 'en';
+  url.searchParams.set('lang', cur === 'en' ? 'mr' : 'en');
+  window.location.href = url.toString();
+}
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
